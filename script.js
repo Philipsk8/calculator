@@ -1,20 +1,24 @@
-function add(a, b){
-    a + b;
+function add(a, b) {
+    return a + b;
 }
 
-function subtract(a, b){
-    a - b;
+function subtract(a, b) {
+    return a - b;
 }
 
 function multiply(a, b) {
     return a * b;
 }
 
-function divide(a, b){
-    if (b === 0){
-        return "you cannot divide by zero";
+function divide(a, b) {
+    if (b === 0) {
+        return "nice try";
     }
-    return a/b;
+    return a / b;
+}
+
+function roundResult(number) {
+    return Math.round(number * 10000) / 10000;
 }
 
 function operate(operator, a, b){
@@ -48,7 +52,8 @@ let currentOperator = null;
 let secondNumber = "";
 let shouldResetScreen = false;
 
-const display = document.querySelector("#display");
+const previousDisplay = document.querySelector("#previous-operand");
+const display = document.querySelector("#current-operand");
 const digitButton = document.querySelectorAll(".digit");
 const decimalButton = document.querySelector("#decimal");
 
@@ -78,7 +83,78 @@ digitButton.forEach((button) => {
 
 decimalButton.addEventListener("click", appendDecimal);
 
+
 const operatorButtons = document.querySelectorAll(".operator");
 const equalsButton = document.querySelector("#equals");
 const clearButton = document.querySelector("#clear");
 const backspaceButton = document.querySelector("#backspace");
+
+function setOperation(operator){
+
+    const symbolMap = { "/": "÷", "*": "×", "-": "-", "+": "+" };
+    previousDisplay.textContent = `${firstNumber} ${symbolMap[operator]}`;
+
+    if(currentOperator !== null && shouldResetScreen){
+        currentOperator = operator;
+        return;
+    }
+
+    if(currentOperator !== null){
+        evaluate();
+    }
+
+    firstNumber = display.textContent;
+    currentOperator = operator;
+    shouldResetScreen = true;
+}
+function evaluate(){
+
+    const symbolMap = { "/": "÷", "*": "×", "-": "-", "+": "+" };
+    previousDisplay.textContent = `${firstNumber} ${symbolMap[currentOperator]} ${secondNumber} =`;
+
+    if(currentOperator === null || shouldResetScreen) return;
+    secondNumber = display.textContent;
+    const result = operate(
+        currentOperator,
+        Number(firstNumber),
+        Number(secondNumber)
+    );
+
+    display.textContent = result;
+    currentOperator = null;
+    shouldResetScreen = true;
+}
+
+function clear(){
+
+    previousDisplay.textContent = "";
+    display.textContent = "0"
+    display.textContent = "0";
+    firstNumber = "";
+    secondNumber = "";
+    currentOperator = null;
+    shouldResetScreen = false;
+}
+
+function deleteNumber(){
+    if(shouldResetScreen || display.textContent === "nice try"){
+        clear();
+        return;
+    }
+
+    display.textContent = display.textContent.slice(0, -1);
+    if(display.textContent === ""){
+        display.textContent = "0";
+    }
+}
+
+operatorButtons.forEach((button) => {
+    button.addEventListener("click", () => {
+      setOperation(button.dataset.operator);
+    });
+  });
+
+equalsButton.addEventListener("click", evaluate);
+clearButton.addEventListener("click", clear);
+backspaceButton.addEventListener("click", deleteNumber);
+
